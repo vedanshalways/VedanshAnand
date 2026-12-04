@@ -115,12 +115,19 @@ const activities = [
   },
   {
     num: '04',
+    name: 'Wharton Global High School Investment Competition',
+    role: 'Team Lead · 2026–2027',
+    category: 'Finance',
+    description: 'Lead team Arbitrage Pricing Theory in the Wharton Global High School Investment Competition, managing a simulated portfolio and building an investment strategy for a client.',
+  },
+  {
+    num: '05',
     name: 'National Honor Society',
     category: 'Academic',
     description: 'Inducted based on scholarship, leadership, service, and character. Participate in community service initiatives and academic mentorship.',
   },
   {
-    num: '05',
+    num: '06',
     name: 'JV Tennis',
     role: 'Team Captain · 2025–2026',
     category: 'Athletics',
