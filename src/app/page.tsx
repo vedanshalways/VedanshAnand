@@ -90,19 +90,36 @@ const nowItems = [
   { lead: 'Shipping', rest: 'Amria, Quantaify and Fling' },
 ];
 
-const activities = [
+type Activity = {
+  num: string;
+  name: string;
+  category: string;
+  description: string;
+  role?: string;
+  url?: string;
+  href?: string;
+  logo?: string;
+  logoAlt?: string;
+};
+
+const activities: Activity[] = [
   {
     num: '01',
     name: 'Incredibots FTC',
     category: 'Robotics',
     url: 'theincredibots.com',
-    href: 'https://theincredibots.com',
+    href: 'https://www.theincredibots.com/',
+    logo: 'https://www.theincredibots.com/incredibotsoldlogo.png',
+    logoAlt: 'Incredibots',
     description: 'Member of Incredibots, working on learning coding and CAD, and helping with outreach.',
   },
   {
     num: '02',
     name: 'DECA',
     category: 'Business',
+    url: 'deca.org',
+    href: 'https://www.deca.org/',
+    logo: 'https://cdn.prod.website-files.com/635c3c9aaccd75594c3f6c08/63a03797667884c63f48a1e8_deca-blazer-patch.svg',
     description: 'Compete in business and entrepreneurship events, developing skills in marketing, finance, and management through case-based competitions.',
   },
   {
@@ -111,6 +128,7 @@ const activities = [
     category: 'Finance',
     url: 'theinvestingclub.org',
     href: 'https://theinvestingclub.org',
+    logo: 'https://www.theinvestingclub.org/favicon.jpg',
     description: 'Co-founder of the Investing Club. Analyze publicly traded companies, pitch stock ideas to the group, and manage a simulated portfolio.',
   },
   {
@@ -118,12 +136,19 @@ const activities = [
     name: 'Wharton Global High School Investment Competition',
     role: 'Team Lead · 2026–2027',
     category: 'Finance',
+    url: 'globalyouth.wharton.upenn.edu',
+    href: 'https://globalyouth.wharton.upenn.edu/investment-competition/',
+    logo: 'https://globalyouth.wharton.upenn.edu/wp-content/plugins/martech-chupacabra/includes/images/wharton-logo.svg',
+    logoAlt: 'Wharton Global Youth Program',
     description: 'Lead team Arbitrage Pricing Theory in the Wharton Global High School Investment Competition, managing a simulated portfolio and building an investment strategy for a client.',
   },
   {
     num: '05',
     name: 'National Honor Society',
     category: 'Academic',
+    url: 'nhs.us',
+    href: 'https://www.nhs.us/',
+    logo: 'https://nhs.principals.org/wp-content/uploads/2023/05/cropped-NHS-Favicon-270x270.png',
     description: 'Inducted based on scholarship, leadership, service, and character. Participate in community service initiatives and academic mentorship.',
   },
   {
@@ -131,6 +156,8 @@ const activities = [
     name: 'JV Tennis',
     role: 'Team Captain · 2025–2026',
     category: 'Athletics',
+    url: 'eastsidecatholic.org/athletics',
+    href: 'https://www.eastsidecatholic.org/athletics',
     description: 'Compete for Eastside Catholic on the JV Tennis team. Earned MVP for the 2026 season and the Scholar Athlete Award for the 2025 season, balancing academics and athletics.',
   },
 ];
@@ -331,6 +358,11 @@ export default function Home() {
             {activities.map(a => (
               <li key={a.name} className="card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '16px 28px', padding: '24px 28px', borderRadius: 12 }}>
                 <span className="display" style={{ lineHeight: 1, flex: '0 0 auto', fontSize: '1.58rem', color: RED, width: 48 }}>{a.num}</span>
+                {a.logo && (
+                  <span style={{ flex: '0 0 auto', width: 56, height: 56, borderRadius: 10, border: '1px solid rgba(0,0,0,0.08)', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: 6 }}>
+                    <img src={a.logo} alt={`${a.logoAlt ?? a.name} logo`} loading="lazy" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                  </span>
+                )}
                 <div style={{ flex: '1 1 220px' }}>
                   <p style={{ fontSize: 19, fontWeight: 700, color: INK }}>{a.name}</p>
                   {a.role && <p style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: RED }}>{a.role}</p>}
