@@ -97,7 +97,7 @@ const activities = [
     category: 'Robotics',
     url: 'theincredibots.com',
     href: 'https://theincredibots.com',
-    description: 'Member of Incredibots, working on learning coding and CAD, and helping with outreach.',
+    description: 'Member of Incredibots, working on learning coding, and helping with outreach.',
   },
   {
     num: '02',
