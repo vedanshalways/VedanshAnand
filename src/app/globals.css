@@ -102,11 +102,6 @@ body {
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
-.dot-intro-meta {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 15px;
-  color: rgba(28,31,27,0.55);
-}
 /* thin line that keeps drawing downward, inviting a scroll */
 .dot-intro-scroll {
   position: absolute;

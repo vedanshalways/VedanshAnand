@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 // stored in /me-dots.bin: uint16 W, uint16 H, uint32 nMain, uint32 nDust,
 // then (x, y) pairs as uint16 in 1/16ths of a grid unit.
 //
-// On load the dots blow in from off the left of the screen like a gust of wind,
+// On load the dots blow in from every side of the screen like a gust of wind,
 // curling as they go, and settle into the portrait.
 // After that the figure sways a little in 3D (follows the pointer on desktop),
 // each dot shimmers slightly, and the pointer pushes dots aside.
@@ -85,13 +85,15 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
     d.hx[k] = x;
     d.hy[k] = y;
     d.z[k] = isDust ? r() * 2 - 1 : depth(x, y);
-    // start off the left edge, in a loose band around the dot's own height,
-    // so the gust reads as one stream rather than random noise
-    d.sx[k] = -0.04 - r() * r() * 0.55;
-    d.sy[k] = 0.12 + (y / h) * 0.7 + gauss(r) * 0.16;
-    d.wa[k] = (0.03 + r() * 0.09) * (r() < 0.5 ? -1 : 1);
-    // the near side of the figure fills in first, the far side last
-    d.delay[k] = (x / w) * 0.75 + r() * 0.55;
+    // start off screen on the side the dot faces from the figure's centre,
+    // with some spread, so the gust comes in from every edge at once
+    const a0 = Math.atan2(y - h * 0.45, x - w / 2) + gauss(r) * 0.7;
+    const out = 0.8 + r() * 0.45;
+    d.sx[k] = 0.5 + Math.cos(a0) * out;
+    d.sy[k] = 0.5 + Math.sin(a0) * out;
+    // how far each dot swings sideways on the way in (the swirl)
+    d.wa[k] = (0.12 + r() * 0.22) * (r() < 0.5 ? -1 : 1);
+    d.delay[k] = r() * 0.9 + r() * r() * 0.5;
     d.phase[k] = r() * Math.PI * 2;
     d.size[k] = isDust ? 0.55 + r() * 0.5 : 0.8 + r() * 0.45;
     // scatter: blow outward from the figure's centre, with some spin
@@ -200,11 +202,16 @@ export default function DotPortrait({ className }: { className?: string }) {
           p = p <= 0 ? 0 : p >= 1 ? 1 : ease(p);
           const homeX = ox + (d.hx[i] + d.ex[i] * blow) * scale;
           const homeY = oy + (d.hy[i] + d.ey[i] * blow) * scale;
-          // on the way in: carried across from off screen, curling on the wind
-          const left = 1 - p;
-          const curl = left > 0 ? Math.sin(p * Math.PI * 1.6 + d.phase[i]) * d.wa[i] * cssH * left : 0;
-          let x = d.sx[i] * cssW + (homeX - d.sx[i] * cssW) * p + curl * 0.35;
-          let y = d.sy[i] * cssH + (homeY - d.sy[i] * cssH) * p + curl - Math.sin(p * Math.PI) * cssH * 0.05;
+          // on the way in: carried from off screen, swinging sideways on the wind
+          const sx = d.sx[i] * cssW, sy = d.sy[i] * cssH;
+          let x = sx + (homeX - sx) * p;
+          let y = sy + (homeY - sy) * p;
+          if (p < 1) {
+            const vx = homeX - sx, vy = homeY - sy;
+            const swing = Math.sin(p * Math.PI) * d.wa[i];
+            x += -vy * swing;
+            y += vx * swing;
+          }
           x += d.z[i] * tiltX * sway + Math.sin(t * 1.3 + d.phase[i]) * shimmer;
           y += d.z[i] * tiltY * sway + Math.cos(t * 1.1 + d.phase[i]) * shimmer;
           if (pStrength > 0.01) {

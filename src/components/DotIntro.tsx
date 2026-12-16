@@ -41,7 +41,6 @@ export default function DotIntro({ children }: { children: React.ReactNode }) {
         <div className="dot-intro-art" data-dot-frame />
         <div className="dot-intro-caption">
           <p className="serif dot-intro-name">Vedansh Anand</p>
-          <p className="dot-intro-meta">AI · Robotics · Business</p>
         </div>
         <span className="dot-intro-scroll" aria-hidden="true"><span /></span>
       </div>
