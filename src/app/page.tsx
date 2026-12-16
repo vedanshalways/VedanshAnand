@@ -79,6 +79,18 @@ const projects: Project[] = [
       'A free, self-paced FIRST Tech Challenge curriculum built with FTC 26336 The Incredibots. 77 lessons across CAD, programming, electronics, mechanical, business and FIRST — with a Java playground and wiring simulator in the browser.',
     tech: ['Next.js', 'Java Playground', 'Wiring Simulator'],
   },
+  {
+    num: '06',
+    name: 'FTC TeamForge',
+    url: 'ftcteamforge.com',
+    href: 'https://ftcteamforge.com',
+    video: '/videos/teamforge.mp4',
+    year: '2025',
+    tag: 'Team Tool · FTC',
+    description:
+      'A free season management app for FTC teams, built with FTC 26336 The Incredibots. Tasks, calendar, notes, goals and a daily log in one place, with each team’s work kept to itself.',
+    tech: ['Web App', 'Team Dashboard', 'Google Sign-in'],
+  },
 ];
 
 const nowItems = [
