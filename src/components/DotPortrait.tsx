@@ -16,8 +16,9 @@ import { useEffect, useRef } from 'react';
 type Dots = {
   w: number;
   h: number;
-  n: number;      // dots drawn (main + dust)
+  n: number;      // dots drawn (main + dust + red)
   nMain: number;
+  nFig: number;   // main + dust; after these come the red spots, placed on the screen itself
   hx: Float32Array; // home position (grid units)
   hy: Float32Array;
   sx: Float32Array; // start position off screen, as a share of the canvas size
@@ -32,6 +33,7 @@ type Dots = {
 };
 
 const INK = '28, 31, 27';
+const RED = '204, 26, 26';
 
 function rand(seed: number) {
   // small deterministic PRNG so every visit draws the same cloud
@@ -57,11 +59,23 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
   const nDustAll = view.getUint32(8, true);
   const nMain = small ? Math.round(nMainAll * 0.62) : nMainAll;
   const extraDust = small ? 700 : 1400;
-  const n = nMain + nDustAll + extraDust;
   const r = rand(26336);
+  // a few loose spots of red flecks scattered across the screen, away from the figure
+  const spots: [number, number, number][] = [];
+  const clear = small ? 0.36 : 0.24; // keep the red off the figure
+  while (spots.length < (small ? 6 : 9)) {
+    const cx = 0.04 + r() * 0.92, cy = 0.05 + r() * 0.9;
+    if (Math.abs(cx - 0.5) < clear && cy < 0.88) continue;
+    if (spots.some(([ax, ay]) => Math.hypot(ax - cx, ay - cy) < 0.2)) continue;
+    spots.push([cx, cy, 12 + Math.floor(r() * 20)]);
+  }
+  const lone = small ? 18 : 30;
+  const nRed = spots.reduce((a, sp) => a + sp[2], 0) + lone;
+  const nFig = nMain + nDustAll + extraDust;
+  const n = nFig + nRed;
 
   const d: Dots = {
-    w, h, n, nMain,
+    w, h, n, nMain, nFig,
     hx: new Float32Array(n), hy: new Float32Array(n),
     sx: new Float32Array(n), sy: new Float32Array(n), wa: new Float32Array(n),
     z: new Float32Array(n), delay: new Float32Array(n),
@@ -117,6 +131,33 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
     const [bx, by] = coord(Math.floor(r() * nMainAll));
     const s = 10 + r() * 34;
     place(bx + gauss(r) * s, by + gauss(r) * s * 0.8, true);
+  }
+  // red flecks: home is a share of the screen, not a spot on the photo
+  const placeRed = (x: number, y: number) => {
+    d.hx[k] = x;
+    d.hy[k] = y;
+    d.z[k] = r() * 2 - 1;
+    const a0 = Math.atan2(y - 0.45, x - 0.5) + gauss(r) * 0.7;
+    const out = 0.8 + r() * 0.45;
+    d.sx[k] = 0.5 + Math.cos(a0) * out;
+    d.sy[k] = 0.5 + Math.sin(a0) * out;
+    d.wa[k] = (0.12 + r() * 0.22) * (r() < 0.5 ? -1 : 1);
+    d.delay[k] = 0.3 + r() * 1.0;
+    d.phase[k] = r() * Math.PI * 2;
+    d.size[k] = 1.1 + r() * 1.1;
+    const a = Math.atan2(y - 0.45, x - 0.5) + (r() - 0.5) * 1.2;
+    const far = 0.3 + r() * 0.8;
+    d.ex[k] = Math.cos(a) * far;
+    d.ey[k] = Math.sin(a) * far - r() * 0.3;
+    k++;
+  };
+  for (const [cx, cy, m] of spots) {
+    for (let j = 0; j < m; j++) placeRed(cx + gauss(r) * 0.013, cy + gauss(r) * 0.02);
+  }
+  for (let j = 0; j < lone; j++) {
+    let x = r(), y = r();
+    while (Math.abs(x - 0.5) < clear && y < 0.88) { x = r(); y = r(); }
+    placeRed(x, y);
   }
   return d;
 }
@@ -194,14 +235,15 @@ export default function DotPortrait({ className }: { className?: string }) {
       const R2 = R * R;
       const shimmer = reduce ? 0 : 0.35;
 
-      const pass = (from: number, to: number, alpha: number) => {
-        ctx.fillStyle = `rgba(${INK}, ${alpha})`;
+      const pass = (from: number, to: number, alpha: number, color = INK) => {
+        const onScreen = from >= d.nFig;
+        ctx.fillStyle = `rgba(${color}, ${alpha})`;
         ctx.beginPath();
         for (let i = from; i < to; i++) {
           let p = reduce ? 1 : (t - d.delay[i]) / 2.2;
           p = p <= 0 ? 0 : p >= 1 ? 1 : ease(p);
-          const homeX = ox + (d.hx[i] + d.ex[i] * blow) * scale;
-          const homeY = oy + (d.hy[i] + d.ey[i] * blow) * scale;
+          const homeX = onScreen ? (d.hx[i] + d.ex[i] * blow) * cssW : ox + (d.hx[i] + d.ex[i] * blow) * scale;
+          const homeY = onScreen ? (d.hy[i] + d.ey[i] * blow) * cssH : oy + (d.hy[i] + d.ey[i] * blow) * scale;
           // on the way in: carried from off screen, swinging sideways on the wind
           const sx = d.sx[i] * cssW, sy = d.sy[i] * cssH;
           let x = sx + (homeX - sx) * p;
@@ -229,7 +271,8 @@ export default function DotPortrait({ className }: { className?: string }) {
         ctx.fill();
       };
       pass(0, d.nMain, 0.9 * fade);
-      pass(d.nMain, d.n, 0.42 * fade);
+      pass(d.nMain, d.nFig, 0.42 * fade);
+      pass(d.nFig, d.n, 0.85 * fade, RED);
     };
 
     const loop = (now: number) => {
