@@ -94,7 +94,7 @@ body {
   gap: 10px;
   text-align: center;
   pointer-events: none;
-  animation: fadeIn 1.2s ease 1.4s both;
+  animation: fadeIn 1.2s ease 2.6s both;
 }
 .dot-intro-caption > * { opacity: clamp(0, calc(1 - var(--dots-p) * 3), 1); }
 .dot-intro-name {
@@ -117,7 +117,7 @@ body {
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
-  animation: fadeIn 1s ease 2s both;
+  animation: fadeIn 1s ease 3.2s both;
 }
 .dot-intro-scroll > span {
   display: block;

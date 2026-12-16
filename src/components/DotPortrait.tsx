@@ -7,7 +7,8 @@ import { useEffect, useRef } from 'react';
 // stored in /me-dots.bin: uint16 W, uint16 H, uint32 nMain, uint32 nDust,
 // then (x, y) pairs as uint16 in 1/16ths of a grid unit.
 //
-// On load the dots drift in from a loose cloud and settle into the portrait.
+// On load the dots blow in from off the left of the screen like a gust of wind,
+// curling as they go, and settle into the portrait.
 // After that the figure sways a little in 3D (follows the pointer on desktop),
 // each dot shimmers slightly, and the pointer pushes dots aside.
 // As the page scrolls through the first screen, the dots scatter outward and fade.
@@ -19,8 +20,9 @@ type Dots = {
   nMain: number;
   hx: Float32Array; // home position (grid units)
   hy: Float32Array;
-  sx: Float32Array; // start position for the intro drift
+  sx: Float32Array; // start position off screen, as a share of the canvas size
   sy: Float32Array;
+  wa: Float32Array; // how far the dot curls on the way in, as a share of the canvas height
   z: Float32Array;  // depth, -1..1, for the parallax sway
   delay: Float32Array;
   phase: Float32Array;
@@ -61,7 +63,7 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
   const d: Dots = {
     w, h, n, nMain,
     hx: new Float32Array(n), hy: new Float32Array(n),
-    sx: new Float32Array(n), sy: new Float32Array(n),
+    sx: new Float32Array(n), sy: new Float32Array(n), wa: new Float32Array(n),
     z: new Float32Array(n), delay: new Float32Array(n),
     phase: new Float32Array(n), size: new Float32Array(n),
     ex: new Float32Array(n), ey: new Float32Array(n),
@@ -83,13 +85,13 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
     d.hx[k] = x;
     d.hy[k] = y;
     d.z[k] = isDust ? r() * 2 - 1 : depth(x, y);
-    // start somewhere in a loose cloud around the figure
-    const ang = r() * Math.PI * 2;
-    const rad = (0.25 + r() * 0.75) * w * (isDust ? 0.9 : 0.55);
-    d.sx[k] = w / 2 + Math.cos(ang) * rad + (x - w / 2) * 0.25;
-    d.sy[k] = h * 0.45 + Math.sin(ang) * rad * 0.8 + (y - h / 2) * 0.25;
-    // top of the head settles first, then down the body
-    d.delay[k] = (y / h) * 0.55 + r() * 0.45;
+    // start off the left edge, in a loose band around the dot's own height,
+    // so the gust reads as one stream rather than random noise
+    d.sx[k] = -0.04 - r() * r() * 0.55;
+    d.sy[k] = 0.12 + (y / h) * 0.7 + gauss(r) * 0.16;
+    d.wa[k] = (0.03 + r() * 0.09) * (r() < 0.5 ? -1 : 1);
+    // the near side of the figure fills in first, the far side last
+    d.delay[k] = (x / w) * 0.75 + r() * 0.55;
     d.phase[k] = r() * Math.PI * 2;
     d.size[k] = isDust ? 0.55 + r() * 0.5 : 0.8 + r() * 0.45;
     // scatter: blow outward from the figure's centre, with some spin
@@ -194,12 +196,17 @@ export default function DotPortrait({ className }: { className?: string }) {
         ctx.fillStyle = `rgba(${INK}, ${alpha})`;
         ctx.beginPath();
         for (let i = from; i < to; i++) {
-          let p = reduce ? 1 : (t - d.delay[i] * 1.1) / 1.6;
+          let p = reduce ? 1 : (t - d.delay[i]) / 2.2;
           p = p <= 0 ? 0 : p >= 1 ? 1 : ease(p);
-          let x = d.sx[i] + (d.hx[i] - d.sx[i]) * p + d.ex[i] * blow;
-          let y = d.sy[i] + (d.hy[i] - d.sy[i]) * p + d.ey[i] * blow;
-          x = ox + x * scale + d.z[i] * tiltX * sway + Math.sin(t * 1.3 + d.phase[i]) * shimmer;
-          y = oy + y * scale + d.z[i] * tiltY * sway + Math.cos(t * 1.1 + d.phase[i]) * shimmer;
+          const homeX = ox + (d.hx[i] + d.ex[i] * blow) * scale;
+          const homeY = oy + (d.hy[i] + d.ey[i] * blow) * scale;
+          // on the way in: carried across from off screen, curling on the wind
+          const left = 1 - p;
+          const curl = left > 0 ? Math.sin(p * Math.PI * 1.6 + d.phase[i]) * d.wa[i] * cssH * left : 0;
+          let x = d.sx[i] * cssW + (homeX - d.sx[i] * cssW) * p + curl * 0.35;
+          let y = d.sy[i] * cssH + (homeY - d.sy[i] * cssH) * p + curl - Math.sin(p * Math.PI) * cssH * 0.05;
+          x += d.z[i] * tiltX * sway + Math.sin(t * 1.3 + d.phase[i]) * shimmer;
+          y += d.z[i] * tiltY * sway + Math.cos(t * 1.1 + d.phase[i]) * shimmer;
           if (pStrength > 0.01) {
             const dx = x - px, dy = y - py, q = dx * dx + dy * dy;
             if (q < R2) {
