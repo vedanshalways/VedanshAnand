@@ -287,7 +287,7 @@ export default function Home() {
                 </div>
                 <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
                   <span style={{ color: 'rgba(0,0,0,0.45)', fontWeight: 500, overflowWrap: 'anywhere' }}>{p.url}</span>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Open the ${p.name} site`} style={{ color: RED, whiteSpace: 'nowrap' }}>Open site ↗</a>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Open the ${p.name} site`} style={{ color: RED, whiteSpace: 'nowrap' }}>Open site →</a>
                 </div>
               </article>
             ))}
@@ -341,7 +341,7 @@ export default function Home() {
                   {a.role && <p style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: RED }}>{a.role}</p>}
                   {a.href && (
                     <a href={a.href} target="_blank" rel="noopener noreferrer" className="link-red" style={{ display: 'inline-block', marginTop: 4, fontSize: 13, fontWeight: 600 }}>
-                      {a.url} ↗
+                      {a.url} →
                     </a>
                   )}
                 </div>
