@@ -1,11 +1,13 @@
-import Image from 'next/image';
 import TornEdge from '@/components/TornEdge';
 import AutoplayVideo from '@/components/AutoplayVideo';
 import AwardsGrid, { type Honor } from '@/components/AwardsGrid';
+import DotPortrait from '@/components/DotPortrait';
+import IntroFade from '@/components/IntroFade';
 
 const RED = '#CC1A1A';
 const INK = '#0a0a0a';
 const PAPER = '#f4f2ee';
+const NIGHT = '#0d0e0d';
 
 type Project = {
   num: string;
@@ -202,54 +204,33 @@ function SectionHeading({ label, count, title, sub }: { label: string; count: st
 export default function Home() {
   return (
     <>
-      {/* ── HERO ── */}
-      <section id="top" className="hero">
-        <div className="hero-photo">
-          <Image
-            src="/me.jpg"
-            alt="Vedansh Anand"
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(max-width: 640px) 100vw, (max-width: 800px) 480px, 60vw"
-            style={{ objectFit: 'cover', objectPosition: 'center 28%' }}
-          />
-        </div>
-        <div className="hero-shade-x" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0d0d0d 0%, #0d0d0d 36%, rgba(13,13,13,0.75) 52%, rgba(13,13,13,0.15) 78%, rgba(13,13,13,0) 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(13,13,13,0.55) 0%, rgba(13,13,13,0) 22%)' }} />
-
-        <div className="hero-content">
-          <div style={{ maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <h1 className="display" style={{ color: '#fff', fontSize: 'clamp(3.2rem, 7.2vw, 6.6rem)', animation: 'fadeUp 0.7s ease 0.2s both' }}>
-              Vedansh Anand
-            </h1>
-            <p style={{ fontSize: 17, lineHeight: 1.65, color: '#fff', maxWidth: 520, textWrap: 'pretty', animation: 'fadeUp 0.7s ease 0.3s both' }}>
-              11th grader at Eastside Catholic in Sammamish, WA. I build AI tools, fintech apps, and robots, and I like competing.
-            </p>
-            <div className="hero-actions" style={{ animation: 'fadeUp 0.7s ease 0.4s both' }}>
-              <a href="#projects" className="btn-red btn-hero">See my work <span aria-hidden="true">↓</span></a>
-              <a href="#contact" className="btn-ghost-light">Get in touch</a>
-            </div>
+      {/* ── INTRO: dot portrait on paper, then the page turns dark into a short letter ── */}
+      <IntroFade>
+        <section id="top" className="hero">
+          <div className="hero-stage">
+            <DotPortrait className="hero-dots" />
           </div>
-        </div>
+          <div className="hero-caption">
+            <h1 className="serif hero-name">Vedansh Anand</h1>
+            <p className="hero-meta">AI · Robotics · Business</p>
+          </div>
+          <a href="#letter" className="hero-scroll" aria-label="Scroll to read more"><span /></a>
+        </section>
 
-        <TornEdge edge="hero" />
-      </section>
-
-      {/* ── INTRO ── */}
-      <section style={{ padding: '56px 32px 64px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 880, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-          <p className="display" style={{ lineHeight: 1, letterSpacing: 0, fontSize: '1.1rem', color: RED }}>AI · Robotics · Business</p>
-          <h2 className="display" style={{ lineHeight: 1, fontSize: 'clamp(1.58rem, 3.3vw, 2.38rem)', color: INK, textWrap: 'balance' }}>
-            I like building things, and I aspire to do great things
-          </h2>
-          <a href="#projects" className="link-muted" style={{ fontSize: 15, marginTop: 6 }}>See what I&apos;ve built ↓</a>
-        </div>
-      </section>
+        <section id="letter" className="letter" data-letter>
+          <div className="letter-body serif">
+            <p>I&apos;m Vedansh, an 11th grader at Eastside Catholic in Sammamish, WA. I&apos;m originally from India, now studying in the USA.</p>
+            <p>I build AI tools, fintech apps, and robots, and I like competing.</p>
+            <p>I like building things, and I aspire to do great things.</p>
+            <p className="letter-sign">Vedansh</p>
+            <a href="#projects" className="letter-link">See what I&apos;ve built ↓</a>
+          </div>
+        </section>
+      </IntroFade>
 
       {/* ── PROJECTS ── */}
       <section id="projects" style={{ position: 'relative', background: PAPER, padding: '128px 32px 64px', scrollMarginTop: 64 }}>
-        <TornEdge edge="projects" />
+        <TornEdge edge="projects" fill={NIGHT} />
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <SectionHeading
             label="01 · Selected Work"

@@ -1,0 +1,263 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+// Vedansh's portrait redrawn as a cloud of ink dots. The dot positions are
+// precomputed from /me.jpg (subject cut out, error-diffusion stippled) and
+// stored in /me-dots.bin: uint16 W, uint16 H, uint32 nMain, uint32 nDust,
+// then (x, y) pairs as uint16 in 1/16ths of a grid unit.
+//
+// On load the dots drift in from a loose cloud and settle into the portrait.
+// After that the figure sways a little in 3D (follows the pointer on desktop),
+// each dot shimmers slightly, and the pointer pushes dots aside.
+
+type Dots = {
+  w: number;
+  h: number;
+  n: number;      // dots drawn (main + dust)
+  nMain: number;
+  hx: Float32Array; // home position (grid units)
+  hy: Float32Array;
+  sx: Float32Array; // start position for the intro drift
+  sy: Float32Array;
+  z: Float32Array;  // depth, -1..1, for the parallax sway
+  delay: Float32Array;
+  phase: Float32Array;
+  size: Float32Array;
+};
+
+const INK = '28, 31, 27';
+
+function rand(seed: number) {
+  // small deterministic PRNG so every visit draws the same cloud
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gauss(r: () => number) {
+  return Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
+}
+
+function build(buf: ArrayBuffer, small: boolean): Dots {
+  const view = new DataView(buf);
+  const w = view.getUint16(0, true);
+  const h = view.getUint16(2, true);
+  const nMainAll = view.getUint32(4, true);
+  const nDustAll = view.getUint32(8, true);
+  const nMain = small ? Math.round(nMainAll * 0.62) : nMainAll;
+  const extraDust = small ? 700 : 1400;
+  const n = nMain + nDustAll + extraDust;
+  const r = rand(26336);
+
+  const d: Dots = {
+    w, h, n, nMain,
+    hx: new Float32Array(n), hy: new Float32Array(n),
+    sx: new Float32Array(n), sy: new Float32Array(n),
+    z: new Float32Array(n), delay: new Float32Array(n),
+    phase: new Float32Array(n), size: new Float32Array(n),
+  };
+
+  const coord = (i: number) => [view.getUint16(12 + i * 4, true) / 16, view.getUint16(14 + i * 4, true) / 16];
+
+  // depth: head as a sphere, body as a cylinder
+  const depth = (x: number, y: number) => {
+    const u = x / w, v = y / h;
+    const head = 1 - ((u - 0.47) / 0.2) ** 2 - ((v - 0.27) / 0.22) ** 2;
+    const body = v > 0.38 ? 1 - ((u - 0.5) / 0.42) ** 2 : -1;
+    const m = Math.max(head, body);
+    return m > 0 ? Math.sqrt(m) : 0;
+  };
+
+  let k = 0;
+  const place = (x: number, y: number, isDust: boolean) => {
+    d.hx[k] = x;
+    d.hy[k] = y;
+    d.z[k] = isDust ? r() * 2 - 1 : depth(x, y);
+    // start somewhere in a loose cloud around the figure
+    const ang = r() * Math.PI * 2;
+    const rad = (0.25 + r() * 0.75) * w * (isDust ? 0.9 : 0.55);
+    d.sx[k] = w / 2 + Math.cos(ang) * rad + (x - w / 2) * 0.25;
+    d.sy[k] = h * 0.45 + Math.sin(ang) * rad * 0.8 + (y - h / 2) * 0.25;
+    // top of the head settles first, then down the body
+    d.delay[k] = (y / h) * 0.55 + r() * 0.45;
+    d.phase[k] = r() * Math.PI * 2;
+    d.size[k] = isDust ? 0.55 + r() * 0.5 : 0.8 + r() * 0.45;
+    k++;
+  };
+
+  for (let i = 0; i < nMain; i++) {
+    const [x, y] = coord(i);
+    place(x, y, false);
+  }
+  for (let i = 0; i < nDustAll; i++) {
+    const [x, y] = coord(nMainAll + i);
+    place(x, y, true);
+  }
+  // extra dust: thrown off the figure's own dots, thinning with distance
+  for (let i = 0; i < extraDust; i++) {
+    const [bx, by] = coord(Math.floor(r() * nMainAll));
+    const s = 10 + r() * 34;
+    place(bx + gauss(r) * s, by + gauss(r) * s * 0.8, true);
+  }
+  return d;
+}
+
+export default function DotPortrait({ className }: { className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = window.matchMedia('(max-width: 640px)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let dots: Dots | null = null;
+    let raf = 0;
+    let visible = true;
+    let start = 0;
+    let cssW = 0, cssH = 0, scale = 1, ox = 0, oy = 0, dpr = 1;
+    // pointer, in canvas css px; tilt is a smoothed -1..1 value
+    let px = -9999, py = -9999, pStrength = 0, pTarget = 0;
+    let tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cssW = rect.width;
+      cssH = rect.height;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      if (dots) {
+        scale = Math.min(cssW / dots.w, cssH / dots.h);
+        ox = (cssW - dots.w * scale) / 2;
+        oy = (cssH - dots.h * scale) / 2;
+      }
+    };
+
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const draw = (now: number) => {
+      if (!dots) return;
+      const t = (now - start) / 1000;
+      const d = dots;
+
+      // idle sway when nobody is steering it
+      if (!finePointer || pTarget === 0) {
+        tiltTX = Math.sin(t * 0.35) * 0.55;
+        tiltTY = Math.sin(t * 0.23 + 1) * 0.2;
+      }
+      tiltX += (tiltTX - tiltX) * 0.05;
+      tiltY += (tiltTY - tiltY) * 0.05;
+      pStrength += (pTarget - pStrength) * 0.08;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const sway = 9; // px of parallax at full tilt
+      const R = Math.max(60, cssW * 0.12);
+      const R2 = R * R;
+      const shimmer = reduce ? 0 : 0.35;
+
+      const pass = (from: number, to: number, alpha: number) => {
+        ctx.fillStyle = `rgba(${INK}, ${alpha})`;
+        ctx.beginPath();
+        for (let i = from; i < to; i++) {
+          let p = reduce ? 1 : (t - d.delay[i] * 1.1) / 1.6;
+          p = p <= 0 ? 0 : p >= 1 ? 1 : ease(p);
+          let x = d.sx[i] + (d.hx[i] - d.sx[i]) * p;
+          let y = d.sy[i] + (d.hy[i] - d.sy[i]) * p;
+          x = ox + x * scale + d.z[i] * tiltX * sway + Math.sin(t * 1.3 + d.phase[i]) * shimmer;
+          y = oy + y * scale + d.z[i] * tiltY * sway + Math.cos(t * 1.1 + d.phase[i]) * shimmer;
+          if (pStrength > 0.01) {
+            const dx = x - px, dy = y - py, q = dx * dx + dy * dy;
+            if (q < R2) {
+              const dist = Math.sqrt(q) || 1;
+              const f = ((R - dist) / R) ** 2 * 22 * pStrength;
+              x += (dx / dist) * f;
+              y += (dy / dist) * f;
+            }
+          }
+          const s = d.size[i] * (0.7 + 0.3 * p) * Math.max(1, scale * 0.85);
+          ctx.rect(x, y, s, s);
+        }
+        ctx.fill();
+      };
+      pass(0, d.nMain, 0.9);
+      pass(d.nMain, d.n, 0.42);
+    };
+
+    const loop = (now: number) => {
+      draw(now);
+      if (!reduce && visible) raf = requestAnimationFrame(loop);
+    };
+
+    const startLoop = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      px = e.clientX - rect.left;
+      py = e.clientY - rect.top;
+      pTarget = 1;
+      if (finePointer) {
+        // steer the sway with the pointer's position across the whole window
+        tiltTX = (e.clientX / window.innerWidth - 0.5) * 2;
+        tiltTY = (e.clientY / window.innerHeight - 0.5) * 1.2;
+      }
+    };
+    const onLeave = () => { pTarget = 0; };
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduce) startLoop();
+    });
+
+    let cancelled = false;
+    fetch('/me-dots.bin')
+      .then(res => res.arrayBuffer())
+      .then(buf => {
+        if (cancelled) return;
+        dots = build(buf, small);
+        resize();
+        start = performance.now();
+        canvas.dataset.ready = 'true';
+        if (reduce) draw(start + 10000);
+        else startLoop();
+        io.observe(canvas);
+      })
+      .catch(() => {});
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (reduce) draw(performance.now());
+    });
+    ro.observe(canvas);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className={className} role="img" aria-label="Portrait of Vedansh Anand drawn in dots" />;
+}

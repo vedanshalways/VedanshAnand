@@ -38,72 +38,115 @@ body {
   line-height: 0.95;
 }
 
+/* Book serif for the intro (portrait caption and letter) */
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+/* ── Intro: paper page with the dot portrait, then the letter on dark ── */
+.intro {
+  --intro-bg: #f4f3ee;
+  --intro-t: 0;
+  background: var(--intro-bg);
+}
+
 .hero {
   position: relative;
-  min-height: 92vh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  background: #0d0d0d;
-  overflow: hidden;
+  justify-content: center;
+  padding: 88px 24px 120px;
   scroll-margin-top: 64px;
-  padding: 120px 0 160px;
+  color: #1c1f1b;
 }
 
-.hero-content {
+.hero-stage {
+  width: min(92vw, 520px);
+  height: min(58vh, 600px);
+  height: min(58svh, 600px);
+}
+.hero-dots { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+
+.hero-caption {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  animation: fadeIn 1.2s ease 1.4s both;
+}
+.hero-name {
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.hero-meta {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 15px;
+  color: rgba(28,31,27,0.55);
+}
+
+/* thin line that keeps drawing downward, inviting a scroll */
+.hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: 24px;
+  height: 56px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  animation: fadeIn 1s ease 2s both;
+}
+.hero-scroll > span {
+  display: block;
+  width: 1px;
+  height: 100%;
+  background: rgba(28,31,27,0.45);
+  transform-origin: top;
+  animation: lineDraw 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.letter {
   position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-.hero-actions {
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 28px;
-  margin-top: 16px;
+  justify-content: center;
+  padding: 120px 28px 160px;
+  scroll-margin-top: 0;
 }
-
-/* Hero portrait, faded in from the left behind the copy */
-.hero-photo {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: max(60%, 480px);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+.letter-body {
+  max-width: 34rem;
+  color: #ecebe6;
+  font-size: clamp(1.15rem, 1.6vw, 1.32rem);
+  line-height: 1.65;
+  opacity: var(--intro-t);
+  transform: translateY(calc((1 - var(--intro-t)) * 24px));
 }
+.letter-body p + p { margin-top: 1.05em; }
+.letter-body .letter-sign { margin-top: 2.2em; font-style: italic; }
+.letter-link {
+  display: inline-block;
+  margin-top: 2.4em;
+  font-size: 15px;
+  color: rgba(236,235,230,0.55);
+  transition: color 0.15s;
+}
+.letter-link:hover { color: #fff; }
 
-/* Phones: a side fade would bury the face under the headline, so stack the
-   portrait on top and fade it out downward into the copy instead. */
 @media (max-width: 640px) {
-  .hero {
-    flex-direction: column;
-    align-items: stretch;
-    min-height: 0;
-    padding: 0 0 140px;
-  }
-  .hero-photo {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    max-height: max(64vh, 420px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  }
-  .hero-shade-x { display: none; }
-  .hero-content { margin-top: -72px; }
-  /* Equal-width pair; drops to two full-width rows on very narrow screens. */
-  .hero-actions { gap: 10px; }
-  .hero-actions > a {
-    flex: 1 1 140px;
-    justify-content: center;
-    padding-left: 14px;
-    padding-right: 14px;
-  }
+  .hero { padding: 80px 20px 110px; }
+  .hero-stage { width: 94vw; height: 54vh; height: 54svh; }
+  .hero-caption { margin-top: 18px; }
+  .letter { padding: 96px 24px 140px; }
 }
 
 /* ── Buttons & links ── */
@@ -128,6 +171,19 @@ body {
   border: 2px solid #CC1A1A;
 }
 .nav-cta:hover { border-color: #E02020; }
+
+.nav-pill {
+  align-items: center;
+  padding: 7px 17px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 15px;
+  line-height: 1.2;
+  color: #1c1f1b;
+  border: 1px solid rgba(28,31,27,0.28);
+  border-radius: 999px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.nav-pill:hover { border-color: rgba(28,31,27,0.7); background: rgba(28,31,27,0.04); }
 
 .btn-hero {
   padding: 13px 22px;
@@ -305,6 +361,18 @@ body {
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes lineDraw {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  45%  { transform: scaleY(1); transform-origin: top; }
+  55%  { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
 @keyframes letterHop {

@@ -48,7 +48,8 @@ export default function Nav() {
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
-  // Over the dark home hero the bar is transparent with white text; everywhere else it's solid.
+  // On the home intro the bar is bare: just the name and a Contact pill on the paper.
+  // Once you scroll, the full bar with its links comes back.
   const overHero = isHome && !scrolled && !open;
   const current = isHome ? active : null;
 
@@ -65,12 +66,12 @@ export default function Nav() {
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
           <Link href="/#top" onClick={() => setOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Image src="/Vedanshanand logo.png" alt="" width={36} height={36} loading="eager" style={{ height: 36, width: 'auto' }} />
-            <span className="display" style={{ fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.1, fontSize: '1.02rem', color: overHero ? '#ffffff' : '#0a0a0a', transition: 'color 0.3s' }}>
+            <span className="display" style={{ fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.1, fontSize: '1.02rem', color: overHero ? '#1c1f1b' : '#0a0a0a', transition: 'color 0.3s' }}>
               Vedansh Anand
             </span>
           </Link>
 
-          <ul className="hidden min-[900px]:flex" style={{ alignItems: 'center', gap: 4 }}>
+          <ul className="hidden min-[900px]:flex" aria-hidden={overHero || undefined} style={{ alignItems: 'center', gap: 4, opacity: overHero ? 0 : 1, pointerEvents: overHero ? 'none' : 'auto', transition: 'opacity 0.3s' }}>
             {links.map(({ label, id }) => {
               const isActive = current === id;
               return (
@@ -79,8 +80,9 @@ export default function Nav() {
                     href={`/#${id}`}
                     className="nav-link"
                     aria-current={isActive ? 'true' : undefined}
+                    tabIndex={overHero ? -1 : undefined}
                     style={{
-                      color: overHero ? '#ffffff' : isActive ? RED : 'rgba(0,0,0,0.6)',
+                      color: isActive ? RED : 'rgba(0,0,0,0.6)',
                       background: !overHero && isActive ? 'rgba(204,26,26,0.07)' : 'transparent',
                     }}
                   >
@@ -91,7 +93,11 @@ export default function Nav() {
             })}
           </ul>
 
-          <Link href="/#projects" className="btn-red nav-cta hidden min-[900px]:inline-flex">See my work</Link>
+          {overHero ? (
+            <Link href="/#contact" className="nav-pill hidden min-[900px]:inline-flex">Contact</Link>
+          ) : (
+            <Link href="/#projects" className="btn-red nav-cta hidden min-[900px]:inline-flex">See my work</Link>
+          )}
 
           <button
             className="min-[900px]:hidden flex flex-col justify-center items-center gap-1.5 w-10 h-10 -mr-2"
@@ -107,7 +113,7 @@ export default function Nav() {
               <span
                 key={i}
                 className="block w-6 h-0.5 rounded-full transition-all duration-300 origin-center"
-                style={{ transform, opacity: open && i === 1 ? 0 : 1, background: overHero ? '#ffffff' : 'rgba(0,0,0,0.8)' }}
+                style={{ transform, opacity: open && i === 1 ? 0 : 1, background: 'rgba(0,0,0,0.8)' }}
               />
             ))}
           </button>
