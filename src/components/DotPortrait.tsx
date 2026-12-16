@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react';
 // On load the dots drift in from a loose cloud and settle into the portrait.
 // After that the figure sways a little in 3D (follows the pointer on desktop),
 // each dot shimmers slightly, and the pointer pushes dots aside.
+// As the page scrolls through the first screen, the dots scatter outward and fade.
 
 type Dots = {
   w: number;
@@ -24,6 +25,8 @@ type Dots = {
   delay: Float32Array;
   phase: Float32Array;
   size: Float32Array;
+  ex: Float32Array; // scatter offset at full scroll (grid units)
+  ey: Float32Array;
 };
 
 const INK = '28, 31, 27';
@@ -61,6 +64,7 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
     sx: new Float32Array(n), sy: new Float32Array(n),
     z: new Float32Array(n), delay: new Float32Array(n),
     phase: new Float32Array(n), size: new Float32Array(n),
+    ex: new Float32Array(n), ey: new Float32Array(n),
   };
 
   const coord = (i: number) => [view.getUint16(12 + i * 4, true) / 16, view.getUint16(14 + i * 4, true) / 16];
@@ -88,6 +92,11 @@ function build(buf: ArrayBuffer, small: boolean): Dots {
     d.delay[k] = (y / h) * 0.55 + r() * 0.45;
     d.phase[k] = r() * Math.PI * 2;
     d.size[k] = isDust ? 0.55 + r() * 0.5 : 0.8 + r() * 0.45;
+    // scatter: blow outward from the figure's centre, with some spin
+    const a = Math.atan2(y - h * 0.45, x - w / 2) + (r() - 0.5) * 1.4;
+    const far = (0.35 + r() * r() * 1.4) * w;
+    d.ex[k] = Math.cos(a) * far;
+    d.ey[k] = Math.sin(a) * far - r() * h * 0.35;
     k++;
   };
 
@@ -125,7 +134,7 @@ export default function DotPortrait({ className }: { className?: string }) {
     let raf = 0;
     let visible = true;
     let start = 0;
-    let cssW = 0, cssH = 0, scale = 1, ox = 0, oy = 0, dpr = 1;
+    let cssW = 0, cssH = 0, fw = 0, scale = 1, ox = 0, oy = 0, dpr = 1;
     // pointer, in canvas css px; tilt is a smoothed -1..1 value
     let px = -9999, py = -9999, pStrength = 0, pTarget = 0;
     let tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0;
@@ -138,9 +147,17 @@ export default function DotPortrait({ className }: { className?: string }) {
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
       if (dots) {
-        scale = Math.min(cssW / dots.w, cssH / dots.h);
-        ox = (cssW - dots.w * scale) / 2;
-        oy = (cssH - dots.h * scale) / 2;
+        // Fit the figure into the frame element beside the canvas if there is
+        // one, so the canvas itself can cover the screen and dots can fly free.
+        const frame = canvas.parentElement?.querySelector<HTMLElement>('[data-dot-frame]');
+        const f = frame?.getBoundingClientRect();
+        const fx = f ? f.left - rect.left : 0;
+        const fy = f ? f.top - rect.top : 0;
+        fw = f ? f.width : cssW;
+        const fh = f ? f.height : cssH;
+        scale = Math.min(fw / dots.w, fh / dots.h);
+        ox = fx + (fw - dots.w * scale) / 2;
+        oy = fy + (fh - dots.h * scale) / 2;
       }
     };
 
@@ -150,6 +167,10 @@ export default function DotPortrait({ className }: { className?: string }) {
       if (!dots) return;
       const t = (now - start) / 1000;
       const d = dots;
+      // how far the first screen has been scrolled away, 0..1
+      const sc = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      const blow = sc * sc * (3 - 2 * sc);
+      const fade = 1 - Math.min(1, sc * 1.25);
 
       // idle sway when nobody is steering it
       if (!finePointer || pTarget === 0) {
@@ -162,9 +183,10 @@ export default function DotPortrait({ className }: { className?: string }) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
+      if (fade <= 0) return;
 
       const sway = 9; // px of parallax at full tilt
-      const R = Math.max(60, cssW * 0.12);
+      const R = Math.max(60, fw * 0.12);
       const R2 = R * R;
       const shimmer = reduce ? 0 : 0.35;
 
@@ -174,8 +196,8 @@ export default function DotPortrait({ className }: { className?: string }) {
         for (let i = from; i < to; i++) {
           let p = reduce ? 1 : (t - d.delay[i] * 1.1) / 1.6;
           p = p <= 0 ? 0 : p >= 1 ? 1 : ease(p);
-          let x = d.sx[i] + (d.hx[i] - d.sx[i]) * p;
-          let y = d.sy[i] + (d.hy[i] - d.sy[i]) * p;
+          let x = d.sx[i] + (d.hx[i] - d.sx[i]) * p + d.ex[i] * blow;
+          let y = d.sy[i] + (d.hy[i] - d.sy[i]) * p + d.ey[i] * blow;
           x = ox + x * scale + d.z[i] * tiltX * sway + Math.sin(t * 1.3 + d.phase[i]) * shimmer;
           y = oy + y * scale + d.z[i] * tiltY * sway + Math.cos(t * 1.1 + d.phase[i]) * shimmer;
           if (pStrength > 0.01) {
@@ -192,8 +214,8 @@ export default function DotPortrait({ className }: { className?: string }) {
         }
         ctx.fill();
       };
-      pass(0, d.nMain, 0.9);
-      pass(d.nMain, d.n, 0.42);
+      pass(0, d.nMain, 0.9 * fade);
+      pass(d.nMain, d.n, 0.42 * fade);
     };
 
     const loop = (now: number) => {
@@ -218,6 +240,8 @@ export default function DotPortrait({ className }: { className?: string }) {
       }
     };
     const onLeave = () => { pTarget = 0; };
+    // with reduced motion there is no loop, so redraw on scroll
+    const onScroll = () => { if (reduce && dots) draw(performance.now()); };
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -245,6 +269,7 @@ export default function DotPortrait({ className }: { className?: string }) {
     });
     ro.observe(canvas);
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     canvas.addEventListener('pointerleave', onLeave);
 
@@ -254,6 +279,7 @@ export default function DotPortrait({ className }: { className?: string }) {
       io.disconnect();
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('pointerleave', onLeave);
     };
