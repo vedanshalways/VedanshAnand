@@ -27,14 +27,14 @@ export default function Nav() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      // The home page opens on the dot portrait; the hero sits one screen down.
-      const hero = document.getElementById('top');
-      const heroTop = document.getElementById('intro') && hero ? hero.offsetTop : 0;
-      setOnDots(heroTop > 0 && y < heroTop - 64);
-      setScrolled(y > heroTop + 40);
+      // The home hero opens under a dot portrait and stays still while the
+      // dots fly out (see DotIntro); the bar hides until they've mostly gone.
+      const hold = document.getElementById('intro') ? window.innerHeight * 0.8 : 0;
+      setOnDots(hold > 0 && y < hold * 0.6);
+      setScrolled(y > hold + 40);
       // Active section = the last one whose top has passed the middle of the viewport.
       let current = 'top';
-      if (y > heroTop + 40) {
+      if (y > hold + 40) {
         const mid = window.innerHeight * 0.5;
         for (const id of sectionIds) {
           const el = document.getElementById(id);
@@ -55,17 +55,17 @@ export default function Nav() {
 
   // Over the dark home hero the bar is transparent with white text; everywhere else it's solid.
   const overHero = isHome && !scrolled && !open;
-  // On the dot portrait the bar is bare: the name in ink and a Contact pill.
-  const overDots = overHero && onDots;
-  const light = overHero && !overDots;
   const current = isHome ? active : null;
 
   return (
     <>
       <nav
         className="fixed top-0 left-0 right-0 z-50"
+        inert={isHome && onDots && !open}
         style={{
           transition: 'all 0.3s',
+          opacity: isHome && onDots && !open ? 0 : 1,
+          pointerEvents: isHome && onDots && !open ? 'none' : 'auto',
           background: overHero ? 'transparent' : 'rgba(255,255,255,0.97)',
           backdropFilter: overHero ? 'none' : 'blur(12px)',
         }}
@@ -73,12 +73,12 @@ export default function Nav() {
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
           <Link href="/#top" onClick={() => setOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Image src="/Vedanshanand logo.png" alt="" width={36} height={36} loading="eager" style={{ height: 36, width: 'auto' }} />
-            <span className="display" style={{ fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.1, fontSize: '1.02rem', color: light ? '#ffffff' : overDots ? '#1c1f1b' : '#0a0a0a', transition: 'color 0.3s' }}>
+            <span className="display" style={{ fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.1, fontSize: '1.02rem', color: overHero ? '#ffffff' : '#0a0a0a', transition: 'color 0.3s' }}>
               Vedansh Anand
             </span>
           </Link>
 
-          <ul className="hidden min-[900px]:flex" aria-hidden={overDots || undefined} style={{ alignItems: 'center', gap: 4, opacity: overDots ? 0 : 1, pointerEvents: overDots ? 'none' : 'auto', transition: 'opacity 0.3s' }}>
+          <ul className="hidden min-[900px]:flex" style={{ alignItems: 'center', gap: 4 }}>
             {links.map(({ label, id }) => {
               const isActive = current === id;
               return (
@@ -87,7 +87,6 @@ export default function Nav() {
                     href={`/#${id}`}
                     className="nav-link"
                     aria-current={isActive ? 'true' : undefined}
-                    tabIndex={overDots ? -1 : undefined}
                     style={{
                       color: overHero ? '#ffffff' : isActive ? RED : 'rgba(0,0,0,0.6)',
                       background: !overHero && isActive ? 'rgba(204,26,26,0.07)' : 'transparent',
@@ -100,11 +99,7 @@ export default function Nav() {
             })}
           </ul>
 
-          {overDots ? (
-            <Link href="/#contact" className="nav-pill hidden min-[900px]:inline-flex">Contact</Link>
-          ) : (
-            <Link href="/#projects" className="btn-red nav-cta hidden min-[900px]:inline-flex">See my work</Link>
-          )}
+          <Link href="/#projects" className="btn-red nav-cta hidden min-[900px]:inline-flex">See my work</Link>
 
           <button
             className="min-[900px]:hidden flex flex-col justify-center items-center gap-1.5 w-10 h-10 -mr-2"
@@ -120,7 +115,7 @@ export default function Nav() {
               <span
                 key={i}
                 className="block w-6 h-0.5 rounded-full transition-all duration-300 origin-center"
-                style={{ transform, opacity: open && i === 1 ? 0 : 1, background: light ? '#ffffff' : 'rgba(0,0,0,0.8)' }}
+                style={{ transform, opacity: open && i === 1 ? 0 : 1, background: overHero ? '#ffffff' : 'rgba(0,0,0,0.8)' }}
               />
             ))}
           </button>

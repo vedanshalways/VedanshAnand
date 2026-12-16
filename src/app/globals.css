@@ -38,37 +38,40 @@ body {
   line-height: 0.95;
 }
 
-/* ── Dot intro: first screen, pinned while the hero rises up under it ── */
+/* ── Dot intro: paper with the dot portrait laid over the hero. The hero is
+   held still while you scroll; the dots fly out and the paper clears. ── */
 .serif {
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.005em;
 }
-.dot-intro {
+.reveal {
   --dots-p: 0;
   position: relative;
-  z-index: 0;
-  height: 200vh;
-  height: 200svh;
-  margin-bottom: -100vh;
-  margin-bottom: -100svh;
-  pointer-events: none;
 }
-.dot-intro-stage {
+.reveal-hold {
   position: sticky;
   top: 0;
+  z-index: 1;
+}
+.reveal-room { height: 80vh; height: 80svh; }
+.dot-intro {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   height: 100vh;
   height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 72px 24px 110px;
-  background: #f4f3ee;
+  background: rgba(244, 243, 238, clamp(0, calc(1.45 - var(--dots-p) * 1.6), 1));
   color: #1c1f1b;
-  pointer-events: auto;
 }
-.dot-intro[data-gone='true'] .dot-intro-stage { pointer-events: none; }
+.reveal[data-gone='true'] .dot-intro { pointer-events: none; visibility: hidden; }
 .dot-intro-art {
   width: min(92vw, 520px);
   height: min(58vh, 600px);
@@ -83,15 +86,15 @@ body {
   touch-action: pan-y;
 }
 .dot-intro-caption {
+  position: relative;
   margin-top: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
   text-align: center;
-  animation: fadeIn 1.2s ease 1.4s both;
-  position: relative;
   pointer-events: none;
+  animation: fadeIn 1.2s ease 1.4s both;
 }
 .dot-intro-caption > * { opacity: clamp(0, calc(1 - var(--dots-p) * 3), 1); }
 .dot-intro-name {
@@ -115,25 +118,24 @@ body {
   display: flex;
   justify-content: center;
   animation: fadeIn 1s ease 2s both;
-  z-index: 1;
 }
 .dot-intro-scroll > span {
   display: block;
   width: 1px;
   height: 100%;
   background: rgba(28,31,27,0.45);
+  opacity: clamp(0, calc(1 - var(--dots-p) * 3), 1);
   transform-origin: top;
   animation: lineDraw 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @media (max-width: 640px) {
-  .dot-intro-stage { padding: 72px 20px 100px; }
+  .dot-intro { padding: 72px 20px 100px; }
   .dot-intro-art { width: 94vw; height: 54vh; height: 54svh; }
   .dot-intro-caption { margin-top: 18px; }
 }
 
 .hero {
   position: relative;
-  z-index: 1; /* slides up over the dot intro */
   min-height: 92vh;
   display: flex;
   align-items: center;
@@ -223,18 +225,6 @@ body {
 }
 .nav-cta:hover { border-color: #E02020; }
 
-.nav-pill {
-  align-items: center;
-  padding: 7px 17px;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 15px;
-  line-height: 1.2;
-  color: #1c1f1b;
-  border: 1px solid rgba(28,31,27,0.28);
-  border-radius: 999px;
-  transition: border-color 0.15s, background 0.15s;
-}
-.nav-pill:hover { border-color: rgba(28,31,27,0.7); background: rgba(28,31,27,0.04); }
 
 .btn-hero {
   padding: 13px 22px;

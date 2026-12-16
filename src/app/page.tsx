@@ -203,10 +203,8 @@ function SectionHeading({ label, count, title, sub }: { label: string; count: st
 export default function Home() {
   return (
     <>
-      {/* ── DOT INTRO: portrait in dots, scatters away as the hero scrolls up ── */}
-      <DotIntro />
-
-      {/* ── HERO ── */}
+      {/* ── HERO, under a dot portrait that flies away as you scroll ── */}
+      <DotIntro>
       <section id="top" className="hero">
         <div className="hero-photo">
           <Image
@@ -239,6 +237,7 @@ export default function Home() {
 
         <TornEdge edge="hero" />
       </section>
+      </DotIntro>
 
       {/* ── INTRO ── */}
       <section style={{ padding: '56px 32px 64px', textAlign: 'center' }}>

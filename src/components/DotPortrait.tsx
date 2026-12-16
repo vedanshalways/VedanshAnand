@@ -168,7 +168,7 @@ export default function DotPortrait({ className }: { className?: string }) {
       const t = (now - start) / 1000;
       const d = dots;
       // how far the first screen has been scrolled away, 0..1
-      const sc = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      const sc = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.8)));
       const blow = sc * sc * (3 - 2 * sc);
       const fade = 1 - Math.min(1, sc * 1.25);
 
