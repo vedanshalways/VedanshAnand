@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import TornEdge from '@/components/TornEdge';
 import AutoplayVideo from '@/components/AutoplayVideo';
 import AwardsGrid, { type Honor } from '@/components/AwardsGrid';
@@ -102,7 +103,7 @@ const paper = {
   description:
     'Can you rank which neighborhoods will lose power before a storm hits? This paper cuts 46 western Washington cities into 250-meter squares, trains an AI on 30 storms, and tests it on 9 later ones in cities it never trained on. It did about as well as a map of past outages, or slightly better. It ranks risk and is not a safety tool.',
   tech: ['Python', 'scikit-learn', 'XGBoost', 'NOAA forecasts'],
-  pdf: '/washington-power-outages-paper.pdf',
+  page: '/washington-power-outages',
   code: 'https://github.com/vedanshalways/washington-power-outages',
   maps: [
     { src: '/paper-renton-risk.png', label: 'What the AI predicted', note: 'Darker is riskier', alt: 'Map of Renton in 250-meter squares, colored by the AI’s risk ranking' },
@@ -341,7 +342,7 @@ export default function Home() {
                 </div>
                 <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
                   <a href={paper.code} target="_blank" rel="noopener noreferrer" className="link-muted paper-code" style={{ fontWeight: 500 }}>Code on GitHub</a>
-                  <a href={paper.pdf} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Read the paper: ${paper.title} (PDF)`} style={{ color: RED, whiteSpace: 'nowrap' }}>Read the paper →</a>
+                  <Link href={paper.page} className="card-link" aria-label={`See the paper: ${paper.title}`} style={{ color: RED, whiteSpace: 'nowrap' }}>See the paper →</Link>
                 </div>
               </div>
             </article>
