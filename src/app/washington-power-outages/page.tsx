@@ -55,8 +55,8 @@ export default function PaperPage() {
         <p style={{ fontSize: 13, fontWeight: 600, color: RED }}>Research paper · December 23, 2026</p>
         <h1 className="display" style={{ fontSize: 'clamp(2.3rem, 5.4vw, 4.2rem)', color: INK, textWrap: 'balance' }}>{title}</h1>
         <p className="paper-lead">
-          Before a storm, can you tell which neighborhoods will lose power? I split 46 western Washington cities into
-          250-meter squares, trained an AI on 30 storms, and tested it on 9 later ones in cities it had never trained on.
+          Before a storm, can you tell which neighborhoods will lose power? This project split 46 western Washington cities
+          into 250-meter squares, trained an AI on 30 storms, and tested it on 9 later ones in cities it had never trained on.
         </p>
         <div className="paper-actions">
           <a href={PDF} className="btn-red btn-hero">Read the paper (PDF)</a>

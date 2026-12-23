@@ -391,7 +391,7 @@ body {
 .paper-page section > p { max-width: 640px; font-size: 17px; line-height: 1.7; color: rgba(0,0,0,0.62); text-wrap: pretty; }
 .paper-page .paper-lead { max-width: 640px; font-size: 19px; line-height: 1.65; color: rgba(0,0,0,0.62); text-wrap: pretty; }
 .paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 8px; }
-.paper-maps-open { padding: 0; border: 0; gap: 20px 48px; }
+.paper-maps-open { flex: none; padding: 0; border: 0; gap: 20px 48px; }
 .paper-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; color: #0a0a0a; font-variant-numeric: tabular-nums; }
 .paper-table th, .paper-table td { padding: 14px 16px 14px 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid rgba(0,0,0,0.12); }
 .paper-table thead th { font-size: 13px; font-weight: 600; color: rgba(0,0,0,0.5); }
