@@ -94,6 +94,22 @@ const projects: Project[] = [
   },
 ];
 
+const paper = {
+  num: '07',
+  title: 'Predicting where storms cut the power near Seattle',
+  tag: 'Research paper · AI',
+  year: '2026',
+  description:
+    'Can you rank which neighborhoods will lose power before a storm hits? This paper cuts 46 western Washington cities into 250-meter squares, trains an AI on 30 storms, and tests it on 9 later ones in cities it never trained on. It did about as well as a map of past outages, or slightly better. It ranks risk and is not a safety tool.',
+  tech: ['Python', 'scikit-learn', 'XGBoost', 'NOAA forecasts'],
+  pdf: '/washington-power-outages-paper.pdf',
+  code: 'https://github.com/vedanshalways/washington-power-outages',
+  maps: [
+    { src: '/paper-renton-risk.png', label: 'What the AI predicted', note: 'Darker is riskier', alt: 'Map of Renton in 250-meter squares, colored by the AI’s risk ranking' },
+    { src: '/paper-renton-outages.png', label: 'What really happened', note: 'Red lost power', alt: 'Map of Renton showing which squares lost power in the December 20, 2026 snowstorm' },
+  ],
+};
+
 const nowItems = [
   { lead: 'Building with FTC 26336', rest: 'Block Buddy and Incredibots Academy' },
   { lead: 'Co-founder', rest: 'of the Investing Club' },
@@ -256,7 +272,7 @@ export default function Home() {
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <SectionHeading
             label="01 · Selected Work"
-            count={`${projects.length} projects`}
+            count={`${projects.length + 1} projects`}
             title="Built from scratch."
             sub="Products, tools, and experiments, from computer vision to paper trading."
           />
@@ -294,6 +310,41 @@ export default function Home() {
                 </div>
               </article>
             ))}
+
+            {/* The research paper closes the grid as one wide card */}
+            <article className="card card-linked paper-card">
+              <div className="paper-maps">
+                {paper.maps.map(m => (
+                  <figure key={m.src}>
+                    <img src={m.src} alt={m.alt} width={560} height={705} loading="lazy" />
+                    <figcaption>
+                      <strong>{m.label}</strong>
+                      <span>{m.note}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+                <p>Renton, December 20, 2026 snowstorm</p>
+              </div>
+              <div className="paper-body">
+                <div style={{ padding: '28px 28px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14, flex: 1 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
+                    <span style={{ color: RED }}>{paper.num} · {paper.tag}</span>
+                    <span style={{ color: 'rgba(0,0,0,0.35)' }}>{paper.year}</span>
+                  </div>
+                  <h3 className="display" style={{ fontSize: '1.85rem', color: INK, textWrap: 'balance' }}>{paper.title}</h3>
+                  <p style={{ fontSize: 14, color: 'rgba(0,0,0,0.55)', lineHeight: 1.75, textWrap: 'pretty' }}>{paper.description}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {paper.tech.map(t => (
+                      <span key={t} style={{ fontSize: 11, fontWeight: 600, color: 'rgba(0,0,0,0.6)', background: '#f4f4f4', borderRadius: 999, padding: '5px 9px' }}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
+                  <a href={paper.code} target="_blank" rel="noopener noreferrer" className="link-muted paper-code" style={{ fontWeight: 500 }}>Code on GitHub</a>
+                  <a href={paper.pdf} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Read the paper: ${paper.title} (PDF)`} style={{ color: RED, whiteSpace: 'nowrap' }}>Read the paper →</a>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
