@@ -45,18 +45,10 @@ const projects: Project[] = [
       'Full-stack paper trading platform with real market data, portfolio tracking, and a live leaderboard. iOS app coming soon.',
     tech: ['Next.js', 'Supabase', 'SwiftUI', 'Finnhub API'],
   },
-  {
-    num: '03',
-    name: 'Fling',
-    url: 'fling.vedanshanand.com',
-    href: 'https://fling.vedanshanand.com',
-    preview: '/preview-fling.png',
-    year: '2025',
-    tag: 'Open Source · ML',
-    description:
-      'Open-source Python library that wraps scikit-learn behind a beginner-first API. Handles data splitting, preprocessing, missing values, and encoding automatically, and explains every decision in plain English. Train a model in 3 lines.',
-    tech: ['Python', 'scikit-learn', 'Open Source'],
-  },
+];
+
+// Made with FTC 26336 The Incredibots; shown together under their own heading
+const ftcProjects: Project[] = [
   {
     num: '04',
     name: 'Block Buddy',
@@ -96,7 +88,7 @@ const projects: Project[] = [
 ];
 
 const paper = {
-  num: '07',
+  num: '03',
   title: 'Predicting where storms cut the power near Seattle',
   tag: 'Research paper · AI',
   year: '2026',
@@ -117,7 +109,7 @@ const nowItems = [
   { lead: 'Team Captain', rest: 'JV Tennis, 2025–2026' },
   { lead: 'Competing in DECA', rest: 'business and entrepreneurship events' },
   { lead: 'National Honor Society', rest: 'service and academic mentorship' },
-  { lead: 'Shipping', rest: 'Amria, Quantaify and Fling' },
+  { lead: 'Shipping', rest: 'Amria and Quantaify' },
 ];
 
 const activities = [
@@ -217,6 +209,42 @@ function SectionHeading({ label, count, title, sub }: { label: string; count: st
   );
 }
 
+function ProjectCard({ p }: { p: Project }) {
+  return (
+    <article className="card card-linked">
+      <div style={{ aspectRatio: '16 / 9', overflow: 'hidden', background: p.video ? '#f6efe3' : '#f2f2f2', borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
+        {p.video ? (
+          <AutoplayVideo src={p.video} label={`${p.name} demo video`} />
+        ) : (
+          <img
+            src={p.preview}
+            alt={`Screenshot of the ${p.name} website`}
+            loading="lazy"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
+          />
+        )}
+      </div>
+      <div style={{ padding: '28px 28px 24px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
+          <span style={{ color: RED }}>{p.num} · {p.tag}</span>
+          <span style={{ color: 'rgba(0,0,0,0.35)' }}>{p.year}</span>
+        </div>
+        <h3 className="display" style={{ fontSize: '1.85rem', color: INK }}>{p.name}</h3>
+        <p style={{ fontSize: 14, color: 'rgba(0,0,0,0.55)', lineHeight: 1.75, flex: 1, textWrap: 'pretty' }}>{p.description}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {p.tech.map(t => (
+            <span key={t} style={{ fontSize: 11, fontWeight: 600, color: 'rgba(0,0,0,0.6)', background: '#f4f4f4', borderRadius: 999, padding: '5px 9px' }}>{t}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
+        <span style={{ color: 'rgba(0,0,0,0.45)', fontWeight: 500, overflowWrap: 'anywhere' }}>{p.url}</span>
+        <a href={p.href} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Open the ${p.name} site`} style={{ color: RED, whiteSpace: 'nowrap' }}>Open site →</a>
+      </div>
+    </article>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -273,46 +301,14 @@ export default function Home() {
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <SectionHeading
             label="01 · Selected Work"
-            count={`${projects.length + 1} projects`}
+            count={`${projects.length + ftcProjects.length + 1} projects`}
             title="Built from scratch."
             sub="Products, tools, and experiments, from computer vision to paper trading."
           />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))', gap: 20 }}>
-            {projects.map(p => (
-              <article key={p.name} className="card card-linked">
-                <div style={{ aspectRatio: '16 / 9', overflow: 'hidden', background: p.video ? '#f6efe3' : '#f2f2f2', borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
-                  {p.video ? (
-                    <AutoplayVideo src={p.video} label={`${p.name} demo video`} />
-                  ) : (
-                    <img
-                      src={p.preview}
-                      alt={`Screenshot of the ${p.name} website`}
-                      loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
-                    />
-                  )}
-                </div>
-                <div style={{ padding: '28px 28px 24px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
-                    <span style={{ color: RED }}>{p.num} · {p.tag}</span>
-                    <span style={{ color: 'rgba(0,0,0,0.35)' }}>{p.year}</span>
-                  </div>
-                  <h3 className="display" style={{ fontSize: '1.85rem', color: INK }}>{p.name}</h3>
-                  <p style={{ fontSize: 14, color: 'rgba(0,0,0,0.55)', lineHeight: 1.75, flex: 1, textWrap: 'pretty' }}>{p.description}</p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {p.tech.map(t => (
-                      <span key={t} style={{ fontSize: 11, fontWeight: 600, color: 'rgba(0,0,0,0.6)', background: '#f4f4f4', borderRadius: 999, padding: '5px 9px' }}>{t}</span>
-                    ))}
-                  </div>
-                </div>
-                <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
-                  <span style={{ color: 'rgba(0,0,0,0.45)', fontWeight: 500, overflowWrap: 'anywhere' }}>{p.url}</span>
-                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Open the ${p.name} site`} style={{ color: RED, whiteSpace: 'nowrap' }}>Open site →</a>
-                </div>
-              </article>
-            ))}
+            {projects.map(p => <ProjectCard key={p.name} p={p} />)}
 
-            {/* The research paper closes the grid as one wide card */}
+            {/* The research paper closes this grid as one wide card */}
             <article className="card card-linked paper-card">
               <div className="paper-maps">
                 {paper.maps.map(m => (
@@ -346,6 +342,16 @@ export default function Home() {
                 </div>
               </div>
             </article>
+          </div>
+
+          <div className="ftc-group">
+            <div className="ftc-group-head">
+              <h3 className="display">FTC projects</h3>
+              <p>Made with FTC 26336 The Incredibots.</p>
+            </div>
+            <div className="ftc-grid">
+              {ftcProjects.map(p => <ProjectCard key={p.name} p={p} />)}
+            </div>
           </div>
         </div>
       </section>

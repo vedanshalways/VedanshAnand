@@ -356,6 +356,14 @@ body {
   .card-video-btn.is-playing { opacity: 0.85; }
 }
 
+/* Projects made with the robotics team, under their own small heading */
+.ftc-group { margin-top: 72px; }
+.ftc-group-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 48px; margin-bottom: 28px; }
+.ftc-group-head h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); color: #0a0a0a; }
+.ftc-group-head p { font-size: 15px; line-height: 1.7; color: rgba(0,0,0,0.5); }
+.ftc-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 1004px) { .ftc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 /* Research paper: full-width card, maps beside the text on wide screens */
 .paper-card { grid-column: 1 / -1; }
 .paper-maps {
