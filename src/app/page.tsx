@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import TornEdge from '@/components/TornEdge';
@@ -238,7 +239,12 @@ function ProjectCard({ p }: { p: Project }) {
         </div>
       </div>
       <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(0,0,0,0.07)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 700 }}>
-        <span style={{ color: 'rgba(0,0,0,0.45)', fontWeight: 500, overflowWrap: 'anywhere' }}>{p.url}</span>
+        <span style={{ color: 'rgba(0,0,0,0.45)', fontWeight: 500, overflowWrap: 'anywhere' }}>
+          {/* long addresses wrap at a dot, not mid-word */}
+          {p.url.split('.').map((part, i) => (
+            <Fragment key={i}>{i > 0 && <><wbr />.</>}{part}</Fragment>
+          ))}
+        </span>
         <a href={p.href} target="_blank" rel="noopener noreferrer" className="card-link" aria-label={`Open the ${p.name} site`} style={{ color: RED, whiteSpace: 'nowrap' }}>Open site →</a>
       </div>
     </article>
